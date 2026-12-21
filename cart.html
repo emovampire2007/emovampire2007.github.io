@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Корзина — Чердак</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo">ЧЕРДАК</a>
+    <ul>
+      <li><a href="catalog.html">Каталог</a></li>
+      <li><a href="cart.html">Корзина <span id="cartBadge" class="cart-badge" style="display:none">0</span></a></li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <h1 class="section-title">Корзина</h1>
+    <div id="cartContent"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">© 2026 «Чердак» · Винтажная посуда · +7 (000) 000-00-00</div>
+</footer>
+
+<script src="cart.js"></script>
+<script>
+  function renderCart(){
+    const cart = getCart();
+    const content = document.getElementById('cartContent');
+
+    if(cart.length === 0){
+      content.innerHTML = `
+        <div class="empty-cart">
+          <p style="font-size:60px;margin-bottom:20px">🛒</p>
+          <p style="font-size:18px;margin-bottom:20px">Корзина пуста</p>
+          <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
+        </div>`;
+      return;
+    }
+
+    let total = 0;
+    let rows = '';
+
+    cart.forEach(item => {
+      const product = getProduct(item.id);
+      if(!product) return;
+      const subtotal = product.price * item.qty;
+      total += subtotal;
+      rows += `
+        <tr>
+          <td><div class="cart-item-img">${product.img}</div></td>
+          <td>${product.name}</td>
+          <td>${product.price.toLocaleString('ru')} ₽</td>
+          <td>
+            <div class="qty-control">
+              <button class="qty-btn" onclick="updateQty(${product.id}, -1)">−</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${product.id}, 1)">+</button>
+            </div>
+          </td>
+          <td>${subtotal.toLocaleString('ru')} ₽</td>
+          <td><button class="remove-btn" onclick="removeFromCart(${product.id})">Удалить</button></td>
+        </tr>`;
+    });
+
+    content.innerHTML = `
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Товар</th>
+            <th>Цена</th>
+            <th>Кол-во</th>
+            <th>Сумма</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="cart-summary">
+        <div class="total">Итого: ${total.toLocaleString('ru')} ₽</div>
+        <div class="cart-actions">
+          <a href="catalog.html" class="btn btn-ghost">Продолжить покупки</a>
+          <a href="checkout.html" class="btn btn-primary">Оформить заказ</a>
+        </div>
+      </div>`;
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>

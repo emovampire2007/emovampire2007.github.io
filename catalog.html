@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог — Чердак</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo">ЧЕРДАК</a>
+    <ul>
+      <li><a href="catalog.html">Каталог</a></li>
+      <li><a href="cart.html">Корзина <span id="cartBadge" class="cart-badge" style="display:none">0</span></a></li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <h1 class="section-title">Каталог</h1>
+    <p class="section-sub">Вся коллекция винтажной посуды</p>
+    <div class="grid" id="catalogGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">© 2026 «Чердак» · Винтажная посуда · +7 (000) 000-00-00</div>
+</footer>
+
+<script src="cart.js"></script>
+<script>
+  const grid = document.getElementById('catalogGrid');
+  PRODUCTS.forEach(p => {
+    grid.innerHTML += `
+      <article class="card">
+        <a href="product.html?id=${p.id}"><div class="img">${p.img}</div></a>
+        <div class="body">
+          <a href="product.html?id=${p.id}"><h4>${p.name}</h4></a>
+          <div class="price">${p.price.toLocaleString('ru')} ₽</div>
+          <button class="btn" onclick="addToCart(${p.id})">В корзину</button>
+        </div>
+      </article>`;
+  });
+</script>
+
+</body>
+</html>

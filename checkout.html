@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Оформление заказа — Чердак</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo">ЧЕРДАК</a>
+    <ul>
+      <li><a href="catalog.html">Каталог</a></li>
+      <li><a href="cart.html">Корзина <span id="cartBadge" class="cart-badge" style="display:none">0</span></a></li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <div class="container">
+    <h1 class="section-title">Оформление заказа</h1>
+    <div id="checkoutContent"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">© 2026 «Чердак» · Винтажная посуда · +7 (000) 000-00-00</div>
+</footer>
+
+<script src="cart.js"></script>
+<script>
+  const cart = getCart();
+  const content = document.getElementById('checkoutContent');
+
+  if(cart.length === 0){
+    content.innerHTML = `
+      <div class="empty-cart">
+        <p style="font-size:18px;margin-bottom:20px">Корзина пуста. Добавьте товары для оформления заказа.</p>
+        <a href="catalog.html" class="btn btn-primary">Перейти в каталог</a>
+      </div>`;
+  } else {
+    let total = 0;
+    let items = '';
+    cart.forEach(item => {
+      const product = getProduct(item.id);
+      if(!product) return;
+      const subtotal = product.price * item.qty;
+      total += subtotal;
+      items += `<p>${product.name} × ${item.qty} = ${subtotal.toLocaleString('ru')} ₽</p>`;
+    });
+
+    content.innerHTML = `
+      <div class="form-wrap">
+        <h3 style="margin-bottom:20px;font-weight:normal">Ваш заказ</h3>
+        <div style="margin-bottom:20px;padding:16px;background:#fff;border:1px solid var(--line)">
+          ${items}
+          <p style="margin-top:12px;font-size:18px;color:var(--accent)"><strong>Итого: ${total.toLocaleString('ru')} ₽</strong></p>
+        </div>
+        <form id="checkoutForm" novalidate>
+          <label>Ваше имя
+            <input type="text" name="name" required minlength="2" placeholder="Анна"/>
+          </label>
+          <label>Телефон
+            <input type="tel" name="phone" required pattern="[\+\d\s\(\)\-]{7,}" placeholder="+7 (___) ___-__-__"/>
+          </label>
+          <label>Email
+            <input type="email" name="email" required placeholder="anna@example.com"/>
+          </label>
+          <label>Адрес доставки
+            <textarea name="address" required placeholder="Город, улица, дом, квартира"></textarea>
+          </label>
+          <label>Комментарий (необязательно)
+            <textarea name="comment" placeholder="Пожелания к доставке"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Подтвердить заказ</button>
+        </form>
+      </div>`;
+
+    document.getElementById('checkoutForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if(!e.target.checkValidity()){
+        e.target.reportValidity();
+        return;
+      }
+      // Здесь — отправка на бэкенд
+      localStorage.setItem('lastOrder', JSON.stringify({
+        items: cart,
+        total,
+        customer: Object.fromEntries(new FormData(e.target))
+      }));
+      localStorage.removeItem('cart');
+      location.href = 'success.html';
+    });
+  }
+</script>
+
+</body>
+</html>

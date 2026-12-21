@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Товар — Чердак</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a href="index.html" class="logo">ЧЕРДАК</a>
+    <ul>
+      <li><a href="catalog.html">Каталог</a></li>
+      <li><a href="cart.html">Корзина <span id="cartBadge" class="cart-badge" style="display:none">0</span></a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="container">
+  <div class="product-page" id="productPage"></div>
+</div>
+
+<footer>
+  <div class="container">© 2026 «Чердак» · Винтажная посуда · +7 (000) 000-00-00</div>
+</footer>
+
+<script src="cart.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const productId = params.get('id');
+  const product = getProduct(productId);
+
+  if(!product){
+    document.getElementById('productPage').innerHTML = '<p style="text-align:center;padding:60px">Товар не найден</p>';
+  } else {
+    document.title = `${product.name} — Чердак`;
+    document.getElementById('productPage').innerHTML = `
+      <div class="product-img">${product.img}</div>
+      <div class="product-info">
+        <h1>${product.name}</h1>
+        <div class="price">${product.price.toLocaleString('ru')} ₽</div>
+        <p class="desc">${product.desc}</p>
+        <div class="product-actions">
+          <button class="btn btn-primary" onclick="addToCart(${product.id})">Добавить в корзину</button>
+          <a href="cart.html" class="btn btn-ghost">Перейти в корзину</a>
+        </div>
+        <p style="margin-top:20px;color:var(--muted);font-size:14px">
+          <a href="catalog.html">← Вернуться в каталог</a>
+        </p>
+      </div>`;
+  }
+</script>
+
+</body>
+</html>
